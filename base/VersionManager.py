@@ -21,9 +21,9 @@ from module.Localizer.Localizer import Localizer
 
 
 class VersionManager(Base):
-    RELEASE_URL: str = "https://github.com/neavo/LinguaGacha/releases/latest"
+    RELEASE_URL: str = "https://github.com/bopeng-saitama/LinguaGacha/releases/latest"
     RELEASE_API_URL: str = (
-        "https://api.github.com/repos/neavo/LinguaGacha/releases/latest"
+        "https://api.github.com/repos/bopeng-saitama/LinguaGacha/releases/latest"
     )
 
     class Status(StrEnum):
@@ -540,9 +540,7 @@ class VersionManager(Base):
                     Base.Event.TOAST,
                     {
                         "type": Base.ToastType.SUCCESS,
-                        "message": Localizer.get().app_new_version_toast.replace(
-                            "{VERSION}", f"v{x}.{y}.{z}"
-                        ),
+                        "message": Localizer.get().app_new_version_toast,
                         "duration": 60 * 1000,
                     },
                 )

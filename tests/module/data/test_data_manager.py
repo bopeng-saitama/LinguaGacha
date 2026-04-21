@@ -8,6 +8,9 @@ import pytest
 
 from base.Base import Base
 from module.Data.DataManager import DataManager
+from module.Data.Core.DataTypes import ExportPreviewBackgroundStyle
+from module.Data.Core.DataTypes import ExportPreviewReaderSettings
+from module.Data.Core.DataTypes import ExportPreviewState
 from module.Data.Storage.LGDatabase import LGDatabase
 from module.Localizer.Localizer import Localizer
 
@@ -305,6 +308,76 @@ def test_output_path_helpers_delegate_to_export_service(
     assert dm.get_translated_path() == "/tmp/translated"
     assert dm.get_bilingual_path() == "/tmp/bilingual"
     assert dm.export_custom_suffix_context("x") is not None
+
+
+def test_get_export_preview_snapshot_delegates_to_service(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dm, _events = build_data_manager(monkeypatch)
+    dm.asset_service.get_all_asset_paths = MagicMock(return_value=["story.txt"])
+    dm.asset_service.get_asset_decompressed = MagicMock(return_value=b"raw")
+    meta = {
+        "translation_extras": {"export_preview": {"x": 1}},
+        "target_language": "ZH",
+    }
+    dm.meta_service.get_meta = MagicMock(
+        side_effect=lambda key, default=None: meta.get(key, default)
+    )
+    dm.export_preview_service = SimpleNamespace(
+        build_snapshot=MagicMock(return_value="snapshot")
+    )
+
+    assert dm.get_export_preview_snapshot() == "snapshot"
+    dm.export_preview_service.build_snapshot.assert_called_once()
+    kwargs = dm.export_preview_service.build_snapshot.call_args.kwargs
+    assert kwargs["project_target_language"] == "ZH"
+
+
+def test_set_export_preview_state_updates_translation_extras(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dm, _events = build_data_manager(monkeypatch)
+    dm.meta_service.get_meta = MagicMock(return_value={"line": 1})
+    dm.set_translation_extras = MagicMock()
+    state = ExportPreviewState(
+        latest_export_path="/tmp/out",
+        latest_bilingual_path="/tmp/bi",
+        latest_export_time="2026-04-20 13:00:00",
+    )
+
+    dm.set_export_preview_state(state)
+
+    dm.set_translation_extras.assert_called_once()
+    extras = dm.set_translation_extras.call_args.args[0]
+    assert extras["line"] == 1
+    assert extras["export_preview"]["latest_export_path"] == "/tmp/out"
+
+
+def test_set_export_preview_reader_settings_updates_translation_extras(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dm, _events = build_data_manager(monkeypatch)
+    dm.meta_service.get_meta = MagicMock(
+        return_value={
+            "export_preview": {
+                "latest_export_path": "/tmp/out",
+            }
+        }
+    )
+    dm.set_translation_extras = MagicMock()
+
+    dm.set_export_preview_reader_settings(
+        ExportPreviewReaderSettings(
+            font_size=20,
+            line_spacing=180,
+            background_style=ExportPreviewBackgroundStyle.PAPER,
+        )
+    )
+
+    dm.set_translation_extras.assert_called_once()
+    extras = dm.set_translation_extras.call_args.args[0]
+    assert extras["export_preview"]["latest_export_path"] == "/tmp/out"
+    assert extras["export_preview"]["reader_settings"]["font_size"] == 20
 
 
 def test_create_project_emits_toast_when_presets_loaded(

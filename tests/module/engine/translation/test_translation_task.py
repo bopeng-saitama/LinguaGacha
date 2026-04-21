@@ -804,8 +804,8 @@ class TestTranslationTaskRequestAndStart:
         monkeypatch.setattr(
             task,
             "apply_response_data",
-            lambda prepared, request_response: (
-                captured.setdefault("args", (prepared, request_response))
+            lambda prepared, request_response: captured.setdefault(
+                "args", (prepared, request_response)
             ),
         )
 

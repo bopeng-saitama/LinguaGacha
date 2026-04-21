@@ -4,6 +4,9 @@ from PySide6.QtCore import QEvent
 from PySide6.QtCore import QObject
 from PySide6.QtCore import Qt
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QFont
+from PySide6.QtGui import QTextBlockFormat
+from PySide6.QtGui import QTextCursor
 from PySide6.QtGui import QTextOption
 from qfluentwidgets import PlainTextEdit
 from qfluentwidgets import isDarkTheme
@@ -66,6 +69,10 @@ class CustomTextEdit(PlainTextEdit):
         self.monospace = monospace
         self.has_error = False
         self.on_focus_out: Callable[[], None] | None = None
+        self.font_pixel_size: int | None = None
+        self.line_spacing_percent: int | None = None
+        self.read_only_bg_light_override: str | None = None
+        self.read_only_bg_dark_override: str | None = None
 
         # 默认自动换行
         self.setLineWrapMode(PlainTextEdit.LineWrapMode.WidgetWidth)
@@ -107,6 +114,41 @@ class CustomTextEdit(PlainTextEdit):
             self.has_error = has_error
             self.update_style()
 
+    def set_font_pixel_size(self, size: int | None) -> None:
+        """设置控件字体像素大小。"""
+
+        self.font_pixel_size = size
+        font = QFont(self.font())
+        if isinstance(size, int) and size > 0:
+            font.setPixelSize(size)
+        self.setFont(font)
+
+    def set_line_spacing_percent(self, percent: int | None) -> None:
+        """设置段落行高百分比。"""
+
+        self.line_spacing_percent = percent
+        cursor = QTextCursor(self.document())
+        cursor.select(QTextCursor.SelectionType.Document)
+        block_format = QTextBlockFormat()
+        if isinstance(percent, int) and percent > 0:
+            block_format.setLineHeight(
+                float(percent),
+                QTextBlockFormat.LineHeightTypes.ProportionalHeight.value,
+            )
+        cursor.mergeBlockFormat(block_format)
+
+    def set_read_only_background_override(
+        self,
+        *,
+        light: str | None,
+        dark: str | None,
+    ) -> None:
+        """设置只读模式背景色覆盖。"""
+
+        self.read_only_bg_light_override = light
+        self.read_only_bg_dark_override = dark
+        self.update_style()
+
     def set_on_focus_out(self, callback: Callable[[], None]) -> None:
         """设置失去焦点时的回调函数"""
         self.on_focus_out = callback
@@ -131,11 +173,11 @@ class CustomTextEdit(PlainTextEdit):
 
         if is_readonly:
             if is_dark:
-                bg_color = self.DARK_BG_READONLY
+                bg_color = self.read_only_bg_dark_override or self.DARK_BG_READONLY
                 border = "1px solid transparent"
                 color = self.DARK_TEXT_READONLY
             else:
-                bg_color = self.LIGHT_BG_READONLY
+                bg_color = self.read_only_bg_light_override or self.LIGHT_BG_READONLY
                 border = "1px solid transparent"
                 color = self.LIGHT_TEXT_READONLY
             focus_border = border
@@ -184,3 +226,7 @@ class CustomTextEdit(PlainTextEdit):
                 background-color: {bg_color};
             }}
         """)
+
+        # QPlainTextEdit 的行高需要在样式应用后再次落到 document 上，避免被重建的块格式覆盖。
+        self.set_font_pixel_size(self.font_pixel_size)
+        self.set_line_spacing_percent(self.line_spacing_percent)

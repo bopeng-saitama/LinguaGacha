@@ -20,6 +20,7 @@ from module.Data.Core.MetaService import MetaService
 from module.Data.Core.ProjectSession import ProjectSession
 from module.Data.Core.RuleService import RuleService
 from module.Data.Project.ExportPathService import ExportPathService
+from module.Data.Project.ExportPreviewService import ExportPreviewService
 from module.Data.Project.ProjectFileService import ProjectFileService
 from module.Data.Project.ProjectLifecycleService import ProjectLifecycleService
 from module.Data.Project.ProjectPrefilterService import ProjectPrefilterService
@@ -33,6 +34,9 @@ from module.Localizer.Localizer import Localizer
 
 if TYPE_CHECKING:
     from module.Data.Core.DataTypes import AnalysisGlossaryImportPreview
+    from module.Data.Core.DataTypes import ExportPreviewReaderSettings
+    from module.Data.Core.DataTypes import ExportPreviewSnapshot
+    from module.Data.Core.DataTypes import ExportPreviewState
     from module.Data.Core.DataTypes import ProjectFileMutationResult
     from module.Data.Core.DataTypes import ProjectPrefilterRequest
     from module.Data.Core.DataTypes import WorkbenchSnapshot
@@ -85,6 +89,7 @@ class DataManager(Base):
         self.translation_item_service = TranslationItemService(self.session)
         self.project_service = ProjectService()
         self.export_path_service = ExportPathService()
+        self.export_preview_service = ExportPreviewService()
 
         self.lifecycle_service = ProjectLifecycleService(
             self.session,
@@ -519,6 +524,67 @@ class DataManager(Base):
 
     def set_translation_extras(self, extras: dict[str, Any]) -> None:
         self.set_meta("translation_extras", extras)
+
+    def get_export_preview_state(self) -> ExportPreviewState:
+        """读取最近一次导出预览状态。"""
+
+        return self.export_preview_service.get_state(self.get_translation_extras())
+
+    def set_export_preview_state(self, state: ExportPreviewState) -> None:
+        """写回最近一次导出预览状态。"""
+
+        next_extras = self.export_preview_service.set_state(
+            self.get_translation_extras(),
+            state,
+        )
+        self.set_translation_extras(next_extras)
+
+    def get_export_preview_reader_settings(self) -> ExportPreviewReaderSettings:
+        """读取当前工程的导出预览阅读设置。"""
+
+        return self.export_preview_service.get_reader_settings(
+            self.get_translation_extras()
+        )
+
+    def set_export_preview_reader_settings(
+        self,
+        settings: ExportPreviewReaderSettings,
+    ) -> None:
+        """写回当前工程的导出预览阅读设置。"""
+
+        next_extras = self.export_preview_service.set_reader_settings(
+            self.get_translation_extras(),
+            settings,
+        )
+        self.set_translation_extras(next_extras)
+
+    def get_export_preview_snapshot(
+        self,
+        config: Config | None = None,
+    ) -> ExportPreviewSnapshot:
+        """构造导出预览页面所需快照。"""
+
+        assets: dict[str, bytes] = {}
+        for rel_path in self.get_all_asset_paths():
+            content = self.get_asset_decompressed(rel_path)
+            if isinstance(content, bytes):
+                assets[rel_path] = content
+
+        current_config = config or Config().load()
+        lg_path = self.get_lg_path() or ""
+        project_target_language = self.get_meta(
+            "target_language",
+            str(current_config.target_language),
+        )
+        return self.export_preview_service.build_snapshot(
+            lg_path=lg_path,
+            assets=assets,
+            extras=self.get_translation_extras(),
+            config=current_config,
+            project_target_language=project_target_language
+            if isinstance(project_target_language, str)
+            else str(current_config.target_language),
+        )
 
     @staticmethod
     def is_skipped_analysis_status(status: Base.ProjectStatus) -> bool:

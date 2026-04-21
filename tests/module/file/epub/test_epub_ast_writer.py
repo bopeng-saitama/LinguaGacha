@@ -19,7 +19,6 @@ import zipfile
 from pathlib import Path
 
 
-
 def build_item_for_block(
     config: Config, src: str, dst: str
 ) -> tuple[Item, etree._Element]:

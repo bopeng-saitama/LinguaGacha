@@ -5,9 +5,7 @@ import time
 from PySide6.QtCore import QEvent
 from PySide6.QtCore import Qt
 from PySide6.QtCore import QTimer
-from PySide6.QtCore import QUrl
 from PySide6.QtGui import QCursor
-from PySide6.QtGui import QDesktopServices
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWidgets import QWidget
@@ -32,6 +30,7 @@ from base.VersionManager import VersionManager
 from frontend.Analysis.AnalysisPage import AnalysisPage
 from frontend.AppSettingsPage import AppSettingsPage
 from frontend.EmptyPage import EmptyPage
+from frontend.ExportPreview.ExportPreviewPage import ExportPreviewPage
 from frontend.Extra.LaboratoryPage import LaboratoryPage
 from frontend.Extra.NameFieldExtractionPage import NameFieldExtractionPage
 from frontend.Extra.ToolBoxPage import ToolBoxPage
@@ -59,6 +58,7 @@ ICON_NAV_MODEL: BaseIcon = BaseIcon.SLACK  # 侧边栏：模型管理
 ICON_NAV_TRANSLATION: BaseIcon = BaseIcon.SCAN_TEXT  # 侧边栏：翻译任务
 ICON_NAV_ANALYSIS: BaseIcon = BaseIcon.RADAR  # 侧边栏：术语分析任务
 ICON_NAV_PROOFREADING: BaseIcon = BaseIcon.GRID_2X2_CHECK  # 侧边栏：校对任务
+ICON_NAV_EXPORT_PREVIEW: BaseIcon = BaseIcon.BOOK_OPEN_TEXT  # 侧边栏：导出预览
 ICON_NAV_WORKBENCH: BaseIcon = BaseIcon.LAYOUT_DASHBOARD  # 侧边栏：工作台
 
 ICON_NAV_BASIC_SETTINGS: BaseIcon = BaseIcon.SLIDERS_HORIZONTAL  # 侧边栏：基础设置
@@ -87,7 +87,7 @@ class AppFluentWindow(Base, FluentWindow):
     APP_WIDTH: int = 1280
     APP_HEIGHT: int = 800
     APP_THEME_COLOR: str = "#BCA483"
-    HOMEPAGE: str = " Ciallo～(∠・ω< )⌒✮"
+    HOMEPAGE: str = "LinguaGacha"
     HOMEPAGE_AVATAR_RADIUS: int = 10
     HOMEPAGE_AVATAR_X: int = 10
     HOMEPAGE_AVATAR_Y: int = 8
@@ -104,7 +104,7 @@ class AppFluentWindow(Base, FluentWindow):
         # 设置窗口属性
         self.resize(AppFluentWindow.APP_WIDTH, AppFluentWindow.APP_HEIGHT)
         self.setMinimumSize(AppFluentWindow.APP_WIDTH, AppFluentWindow.APP_HEIGHT)
-        self.setWindowTitle(f"{Base.APP_NAME} {VersionManager.get().get_version()}")
+        self.setWindowTitle(Base.APP_NAME)
         self.titleBar.iconLabel.hide()
 
         # 设置启动位置
@@ -139,6 +139,7 @@ class AppFluentWindow(Base, FluentWindow):
         self.subscribe(Base.Event.PROGRESS_TOAST, self.progress_toast_event)
         self.subscribe(Base.Event.PROJECT_LOADED, self.on_project_loaded)
         self.subscribe(Base.Event.PROJECT_UNLOADED, self.on_project_unloaded)
+        self.subscribe(Base.Event.EXPORT_PREVIEW_PROMPT, self.export_preview_prompt)
 
         # 创建进度 Toast 组件（应用级别，挂载到主窗口）
         self.progress_toast = ProgressToast(self)
@@ -228,6 +229,7 @@ class AppFluentWindow(Base, FluentWindow):
             "translation_page",
             "analysis_page",
             "proofreading_page",
+            "export_preview_page",
             "workbench_page",
             "glossary_page",
             "text_preserve_page",
@@ -442,6 +444,29 @@ class AppFluentWindow(Base, FluentWindow):
             },
         )
 
+    def export_preview_prompt(self, event: Base.Event, data: dict) -> None:
+        """导出成功后询问是否立即进入预览页。"""
+
+        del event
+        del data
+
+        if not DataManager.get().is_loaded():
+            return
+
+        message_box = MessageBox(
+            Localizer.get().app_export_preview_page,
+            Localizer.get().export_preview_prompt_content,
+            self,
+        )
+        message_box.yesButton.setText(Localizer.get().confirm)
+        message_box.cancelButton.setText(Localizer.get().cancel)
+
+        if not message_box.exec():
+            return
+
+        self.export_preview_page.request_refresh()
+        self.switchTo(self.export_preview_page)
+
     # 打开主页
     def open_project_page(self) -> None:
         status = VersionManager.get().get_status()
@@ -483,7 +508,7 @@ class AppFluentWindow(Base, FluentWindow):
                 {"sub_event": Base.SubEvent.REQUEST},
             )
         else:
-            QDesktopServices.openUrl(QUrl(Base.REPO_URL))
+            self.switchTo(self.project_page)
 
     # 更新 - 检查完成
     def app_update_check_done(self, event: Base.Event, data: dict) -> None:
@@ -657,6 +682,15 @@ class AppFluentWindow(Base, FluentWindow):
             self.proofreading_page,
             ICON_NAV_PROOFREADING.qicon(),
             Localizer.get().app_proofreading_page,
+            NavigationItemPosition.SCROLL,
+        )
+
+        # 导出预览
+        self.export_preview_page = ExportPreviewPage("export_preview_page", self)
+        self.addSubInterface(
+            self.export_preview_page,
+            ICON_NAV_EXPORT_PREVIEW.qicon(),
+            Localizer.get().app_export_preview_page,
             NavigationItemPosition.SCROLL,
         )
 

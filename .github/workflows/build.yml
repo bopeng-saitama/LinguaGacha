@@ -1,6 +1,10 @@
 name: Build
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
   workflow_dispatch:
     inputs:
       ref:
@@ -17,7 +21,43 @@ on:
           - "false"
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-cursor0 libxkbcommon-x11-0
+
+      - name: Sync Test Dependencies
+        run: |
+          uv sync -U --extra test
+
+      - name: Ruff Check
+        run: |
+          uv run ruff check .
+
+      - name: Ruff Format Check
+        run: |
+          uv run ruff format --check .
+
+      - name: Compileall
+        run: |
+          uv run python -m compileall base buildtools frontend model module tests widget
+
   prepare:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    needs: verify
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.check_version.outputs.version }}
@@ -62,6 +102,7 @@ jobs:
           echo "linux_icon_name=linguagacha" >> "$GITHUB_OUTPUT"
 
   build-windows:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: prepare
     runs-on: windows-latest
     permissions:
@@ -125,6 +166,7 @@ jobs:
             ${{ needs.prepare.outputs.app_name }}_${{ needs.prepare.outputs.version }}.zip.sha256
 
   build-macos:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: prepare
     strategy:
       matrix:
@@ -194,6 +236,7 @@ jobs:
           path: "*.dmg"
 
   build-linux:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: prepare
     runs-on: ubuntu-latest
     permissions:
@@ -278,8 +321,8 @@ jobs:
           path: "${{ needs.prepare.outputs.app_name }}_*.AppImage"
 
   create-release:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.create_release == 'true' }}
     needs: [prepare, build-windows, build-macos, build-linux]
-    if: ${{ inputs.create_release == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

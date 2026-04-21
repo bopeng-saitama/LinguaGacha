@@ -60,7 +60,9 @@ class TSConversionPage(Base, QWidget):
         self.is_converting = False
 
     # 头部
-    def add_widget_head(self, parent: QVBoxLayout, config: Config, window: FluentWindow) -> None:
+    def add_widget_head(
+        self, parent: QVBoxLayout, config: Config, window: FluentWindow
+    ) -> None:
         parent.addWidget(
             SettingCard(
                 title=Localizer.get().ts_conversion_page,
@@ -70,7 +72,9 @@ class TSConversionPage(Base, QWidget):
         )
 
     # 主体
-    def add_widget_body(self, parent: QVBoxLayout, config: Config, window: FluentWindow) -> None:
+    def add_widget_body(
+        self, parent: QVBoxLayout, config: Config, window: FluentWindow
+    ) -> None:
         # 转换方向设置
         direction_card = SettingCard(
             title=Localizer.get().ts_conversion_direction,
@@ -121,7 +125,9 @@ class TSConversionPage(Base, QWidget):
         parent.addStretch(1)
 
     # 底部
-    def add_widget_foot(self, parent: QVBoxLayout, config: Config, window: FluentWindow) -> None:
+    def add_widget_foot(
+        self, parent: QVBoxLayout, config: Config, window: FluentWindow
+    ) -> None:
         self.command_bar_card = CommandBarCard()
         parent.addWidget(self.command_bar_card)
 
@@ -249,7 +255,9 @@ class TSConversionPage(Base, QWidget):
                     return
 
                 self.progress_show.emit(
-                    Localizer.get().ts_conversion_action_progress.replace("{CURRENT}", "1").replace("{TOTAL}", str(total)),
+                    Localizer.get()
+                    .ts_conversion_action_progress.replace("{CURRENT}", "1")
+                    .replace("{TOTAL}", str(total)),
                     1,
                     total,
                 )
@@ -307,7 +315,11 @@ class TSConversionPage(Base, QWidget):
                     # 每 100 条更新一次进度，或者到最后一条
                     if (index + 1) % 100 == 0 or (index + 1) == total:
                         self.progress_updated.emit(
-                            Localizer.get().ts_conversion_action_progress.replace("{CURRENT}", str(index + 1)).replace("{TOTAL}", str(total)),
+                            Localizer.get()
+                            .ts_conversion_action_progress.replace(
+                                "{CURRENT}", str(index + 1)
+                            )
+                            .replace("{TOTAL}", str(total)),
                             index + 1,
                             total,
                         )

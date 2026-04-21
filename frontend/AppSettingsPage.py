@@ -115,13 +115,9 @@ class AppSettingsPage(Base, QWidget):
             parent=self,
         )
         combo_box = ComboBox(card)
-        combo_box.addItems(
-            (Localizer.get().auto, "50%", "75%", "150%", "200%")
-        )
+        combo_box.addItems((Localizer.get().auto, "50%", "75%", "150%", "200%"))
         combo_box.setCurrentIndex(max(0, combo_box.findText(config.scale_factor)))
-        combo_box.currentIndexChanged.connect(
-            lambda index: current_changed(combo_box)
-        )
+        combo_box.currentIndexChanged.connect(lambda index: current_changed(combo_box))
         card.add_right_widget(combo_box)
         parent.addWidget(card)
 

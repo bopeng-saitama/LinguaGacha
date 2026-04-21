@@ -6,7 +6,7 @@ from base.EventManager import EventManager
 
 class Base:
     APP_NAME: str = "LinguaGacha"
-    REPO_URL: str = "https://github.com/neavo/LinguaGacha"
+    REPO_URL: str = "https://github.com/bopeng-saitama/LinguaGacha"
     USER_AGENT_NAME: str = "LinguaGacha"
 
     # 翻译/分析事件速查表（优先看这里）：
@@ -40,6 +40,7 @@ class Base:
         )
         TRANSLATION_PROGRESS = "TRANSLATION_PROGRESS"  # 翻译 - 进度快照更新
         TRANSLATION_EXPORT = "TRANSLATION_EXPORT"  # 翻译 - 导出
+        EXPORT_PREVIEW_PROMPT = "EXPORT_PREVIEW_PROMPT"  # 导出预览 - 请求是否打开预览页
         TRANSLATION_RESET_ALL = "TRANSLATION_RESET_ALL"  # 翻译 - 重置全部
         TRANSLATION_RESET_FAILED = "TRANSLATION_RESET_FAILED"  # 翻译 - 仅重置失败项
         ANALYSIS_TASK = "ANALYSIS_TASK"  # 分析 - 任务生命周期事件（发起/运行/结束）

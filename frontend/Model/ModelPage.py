@@ -69,12 +69,16 @@ class ModelPage(Base, QWidget):
                 Base.Event.TOAST,
                 {
                     "type": Base.ToastType.INFO,
-                    "message": Localizer.get().model_page_migrated_toast.replace("{COUNT}", str(migrated_count)),
+                    "message": Localizer.get().model_page_migrated_toast.replace(
+                        "{COUNT}", str(migrated_count)
+                    ),
                 },
             )
 
         # 设置滚动区域
-        self.scroll_area = SingleDirectionScrollArea(self, orient=Qt.Orientation.Vertical)
+        self.scroll_area = SingleDirectionScrollArea(
+            self, orient=Qt.Orientation.Vertical
+        )
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.enableTransparentBackground()
         # self.scroll_area.setSmoothMode(SmoothMode.NO_SMOOTH)  # 禁用平滑滚动以提升性能
@@ -101,7 +105,9 @@ class ModelPage(Base, QWidget):
         # 完成事件
         self.subscribe(Base.Event.APITEST, self.model_test_done)
 
-    def add_category_cards(self, parent: QLayout, config: Config, window: FluentWindow) -> None:
+    def add_category_cards(
+        self, parent: QLayout, config: Config, window: FluentWindow
+    ) -> None:
         """添加4个分类卡片"""
 
         # 预设模型卡片
@@ -138,14 +144,16 @@ class ModelPage(Base, QWidget):
         )
 
         # 自定义 Anthropic 模型卡片
-        self.category_cards[ModelType.CUSTOM_ANTHROPIC.value] = self.create_category_card(
-            parent=parent,
-            model_type=ModelType.CUSTOM_ANTHROPIC,
-            title=Localizer.get().model_page_category_anthropic_title,
-            description=Localizer.get().model_page_category_anthropic_desc,
-            accent_color=self.BRAND_COLORS[ModelType.CUSTOM_ANTHROPIC.value],
-            window=window,
-            show_add_button=True,
+        self.category_cards[ModelType.CUSTOM_ANTHROPIC.value] = (
+            self.create_category_card(
+                parent=parent,
+                model_type=ModelType.CUSTOM_ANTHROPIC,
+                title=Localizer.get().model_page_category_anthropic_title,
+                description=Localizer.get().model_page_category_anthropic_desc,
+                accent_color=self.BRAND_COLORS[ModelType.CUSTOM_ANTHROPIC.value],
+                window=window,
+                show_add_button=True,
+            )
         )
 
         # 刷新所有分类的模型列表
@@ -446,7 +454,9 @@ class ModelPage(Base, QWidget):
         self.emit(
             Base.Event.TOAST,
             {
-                "type": Base.ToastType.SUCCESS if data.get("result", True) else Base.ToastType.ERROR,
+                "type": Base.ToastType.SUCCESS
+                if data.get("result", True)
+                else Base.ToastType.ERROR,
                 "message": data.get("result_msg", ""),
             },
         )
@@ -478,7 +488,9 @@ class ModelPage(Base, QWidget):
         if target_model_data:
             model_type = target_model_data.get("type", "")
             # 统计同类型模型数量
-            same_type_count = sum(1 for m in (config.models or []) if m.get("type") == model_type)
+            same_type_count = sum(
+                1 for m in (config.models or []) if m.get("type") == model_type
+            )
             if same_type_count <= 1:
                 self.emit(
                     Base.Event.TOAST,
@@ -521,14 +533,18 @@ class ModelPage(Base, QWidget):
         # 刷新显示
         self.refresh_all_categories()
 
-    def show_model_basic_setting_page(self, model_id: str, checked: bool = False) -> None:
+    def show_model_basic_setting_page(
+        self, model_id: str, checked: bool = False
+    ) -> None:
         """显示基础设置对话框"""
         ModelBasicSettingPage(model_id, self.window).exec()
 
         # 刷新显示
         self.refresh_all_categories()
 
-    def show_model_task_setting_page(self, model_id: str, checked: bool = False) -> None:
+    def show_model_task_setting_page(
+        self, model_id: str, checked: bool = False
+    ) -> None:
         """显示任务设置对话框"""
         ModelTaskSettingPage(model_id, self.window).exec()
 

@@ -95,7 +95,7 @@ class AnalysisService:
             if cached is None:
                 return None
             return max(0, int(cached))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return None
 
     def set_analysis_candidate_count_cache(self, count: int) -> int:

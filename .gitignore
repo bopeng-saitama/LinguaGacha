@@ -2,12 +2,24 @@
 /uv.lock
 /openspec
 .coverage
+.coverage.*
+/tests/.coverage
 __pycache__
 
 /*log*
 /*input*
 /*output*
 /*userdata*
+
+/.pytest_cache/
+/.ruff_cache/
+/.mypy_cache/
+/htmlcov/
+/build/
+/dist/
+/*.egg-info/
+/.superpowers/
+/docs/superpowers/
 
 *.lg
 /*.xlsx

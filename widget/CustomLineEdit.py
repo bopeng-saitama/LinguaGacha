@@ -61,7 +61,7 @@ class LineEditStyleMixin:
         """断开全局信号连接，避免内存泄漏"""
         try:
             qconfig.themeChanged.disconnect(self.update_line_edit_style)
-        except (TypeError, RuntimeError):
+        except TypeError, RuntimeError:
             # Qt 对象销毁或重复断开连接时可能抛异常，可忽略。
             pass
 

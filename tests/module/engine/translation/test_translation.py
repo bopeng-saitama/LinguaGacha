@@ -10,6 +10,9 @@ import pytest
 from base.Base import Base
 from model.Item import Item
 from module.Config import Config
+from module.Data.Core.DataTypes import ExportPreviewBackgroundStyle
+from module.Data.Core.DataTypes import ExportPreviewReaderSettings
+from module.Data.Project.ExportPreviewService import ExportPreviewService
 import module.Engine.Translation.Translation as translation_module
 from module.Engine.Translation.Translation import Translation
 
@@ -194,6 +197,7 @@ def create_engine(status: Base.TaskStatus = Base.TaskStatus.IDLE) -> Any:
 
 def create_data_manager(*, loaded: bool, items: list[Item] | None = None) -> Any:
     item_list = items or []
+    export_preview_service = ExportPreviewService()
     dm = SimpleNamespace(
         is_loaded=lambda: loaded,
         open_db=MagicMock(),
@@ -206,11 +210,19 @@ def create_data_manager(*, loaded: bool, items: list[Item] | None = None) -> Any
         get_items_for_translation=MagicMock(return_value=item_list),
         replace_all_items=MagicMock(),
         set_translation_extras=MagicMock(),
+        set_export_preview_state=MagicMock(),
         set_project_status=MagicMock(),
         run_project_prefilter=MagicMock(),
         reset_failed_translation_items_sync=MagicMock(return_value={"line": 7}),
         reset_failed_items_sync=MagicMock(return_value={"line": 7}),
         get_all_items=MagicMock(return_value=item_list),
+        get_lg_path=MagicMock(return_value="/tmp/project.lg"),
+        get_translated_path=MagicMock(return_value="/tmp/project_Translated"),
+        get_bilingual_path=MagicMock(return_value="/tmp/project_Translated_Bilingual"),
+        get_export_preview_reader_settings=MagicMock(
+            return_value=ExportPreviewReaderSettings()
+        ),
+        export_preview_service=export_preview_service,
         state_lock=threading.Lock(),
         update_batch=MagicMock(),
         merge_glossary_incoming=MagicMock(return_value=([], {})),
@@ -496,13 +508,92 @@ def test_run_translation_export_manual_success_flow(
             "indeterminate": True,
         },
     )
-    assert emitted_events(translation)[-1] == (
+    assert emitted_events(translation)[-2] == (
         Base.Event.TOAST,
         {
             "type": Base.ToastType.SUCCESS,
             "message": "success",
         },
     )
+    assert emitted_events(translation)[-1] == (
+        Base.Event.EXPORT_PREVIEW_PROMPT,
+        {"source": Translation.ExportSource.MANUAL.value},
+    )
+
+
+def test_run_translation_export_records_export_preview_state_on_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    translation = create_translation_stub()
+    engine = create_engine()
+    dm = create_data_manager(loaded=True)
+    logger = FakeLogManager()
+    setup_common_patches(monkeypatch, engine=engine, dm=dm, logger=logger)
+    translation.resolve_export_items = lambda: [Item(src="a", dst="b")]
+    translation.mtool_optimizer_postprocess = MagicMock()
+    translation.check_and_wirte_result = MagicMock(
+        return_value="/tmp/project_Translated_20260420_140000"
+    )
+    monkeypatch.setattr(
+        translation_module.time, "strftime", lambda fmt: "2026-04-20 14:00:00"
+    )
+
+    Translation.run_translation_export(
+        translation,
+        source=Translation.ExportSource.MANUAL,
+        apply_mtool_postprocess=False,
+    )
+
+    dm.set_export_preview_state.assert_called_once()
+    state = dm.set_export_preview_state.call_args.args[0]
+    assert state.latest_export_path == "/tmp/project_Translated_20260420_140000"
+    assert (
+        state.latest_bilingual_path
+        == "/tmp/project_Translated_Bilingual_20260420_140000"
+    )
+    assert state.latest_export_time == "2026-04-20 14:00:00"
+
+
+def test_run_translation_export_manual_success_emits_preview_prompt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    translation = create_translation_stub()
+    engine = create_engine()
+    dm = create_data_manager(loaded=True)
+    logger = FakeLogManager()
+    setup_common_patches(monkeypatch, engine=engine, dm=dm, logger=logger)
+    translation.resolve_export_items = lambda: [Item(src="a", dst="b")]
+    translation.mtool_optimizer_postprocess = MagicMock()
+    translation.check_and_wirte_result = MagicMock()
+
+    Translation.run_translation_export(
+        translation,
+        source=Translation.ExportSource.MANUAL,
+        apply_mtool_postprocess=False,
+    )
+
+    assert has_emitted(translation, Base.Event.EXPORT_PREVIEW_PROMPT)
+
+
+def test_run_translation_export_auto_success_emits_preview_prompt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    translation = create_translation_stub()
+    engine = create_engine()
+    dm = create_data_manager(loaded=True)
+    logger = FakeLogManager()
+    setup_common_patches(monkeypatch, engine=engine, dm=dm, logger=logger)
+    translation.resolve_export_items = lambda: [Item(src="a", dst="b")]
+    translation.mtool_optimizer_postprocess = MagicMock()
+    translation.check_and_wirte_result = MagicMock()
+
+    Translation.run_translation_export(
+        translation,
+        source=Translation.ExportSource.AUTO_ON_FINISH,
+        apply_mtool_postprocess=False,
+    )
+
+    assert has_emitted(translation, Base.Event.EXPORT_PREVIEW_PROMPT)
 
 
 def test_run_translation_export_emits_error_toast_when_write_fails(
@@ -799,6 +890,35 @@ def test_translation_reset_all_runs_reset_task_and_emits_done(
         Base.Event.TRANSLATION_RESET_ALL,
         {"sub_event": Base.SubEvent.DONE},
     )
+
+
+def test_translation_reset_all_preserves_export_preview_reader_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    translation = create_translation_stub()
+    engine = create_engine()
+    items = [Item(src="a")]
+    dm = create_data_manager(loaded=True, items=items)
+    dm.get_export_preview_reader_settings = MagicMock(
+        return_value=ExportPreviewReaderSettings(
+            font_size=22,
+            line_spacing=190,
+            background_style=ExportPreviewBackgroundStyle.PAPER,
+        )
+    )
+    logger = FakeLogManager()
+    setup_common_patches(monkeypatch, engine=engine, dm=dm, logger=logger)
+    monkeypatch.setattr(translation_module.threading, "Thread", InlineThread)
+
+    Translation.translation_reset(
+        translation,
+        Base.Event.TRANSLATION_RESET_ALL,
+        {"sub_event": Base.SubEvent.REQUEST},
+    )
+
+    dm.set_translation_extras.assert_called_once()
+    extras = dm.set_translation_extras.call_args.args[0]
+    assert extras["export_preview"]["reader_settings"]["font_size"] == 22
 
 
 def test_translation_reset_failed_updates_extras_when_returned(

@@ -537,4 +537,3 @@ class ModelAdvancedSettingPage(Base, MessageBoxBase):
         self.model["request"][field] = value
         config.set_model(self.model)
         config.save()
-

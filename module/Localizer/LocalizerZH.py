@@ -53,7 +53,9 @@ class LocalizerZH:
     task_success: str = "任务执行成功 …"
     task_running: str = "任务正在执行中 …"
     task_batch_translation_progress: str = "正在翻译，第 {CURRENT} 项，共 {TOTAL} 项 …"
-    task_batch_translation_success: str = "翻译完成，成功 {SUCCESS} 条，失败 {FAILED} 条 …"
+    task_batch_translation_success: str = (
+        "翻译完成，成功 {SUCCESS} 条，失败 {FAILED} 条 …"
+    )
     toast_save: str = "已保存 …"
     toast_reset: str = "已重置 …"
     toast_processing: str = "处理中 …"
@@ -79,16 +81,8 @@ class LocalizerZH:
     search_next_btn: str = "下一个"
     search_prev_match: str = "上一个匹配项"
     search_next_match: str = "下一个匹配项"
-    search_regex_on: str = (
-        "正则模式"
-        "\n"
-        "当前状态：已启用"
-    )
-    search_regex_off: str = (
-        "正则模式"
-        "\n"
-        "当前状态：未启用"
-    )
+    search_regex_on: str = "正则模式" "\n" "当前状态：已启用"
+    search_regex_off: str = "正则模式" "\n" "当前状态：未启用"
     search_regex_invalid: str = "正则表达式无效"
     search_no_match: str = "未找到匹配项"
     search_regex_btn: str = "正则"
@@ -100,10 +94,10 @@ class LocalizerZH:
     shortcut_enter: str = "Enter"
 
     # 主页面
-    app_close_message_box: str = "确定是否退出程序 …?"
+    app_close_message_box: str = "是否退出程序 …?"
     app_exit_countdown: str = "退出中 … {SECONDS} …"
     app_new_version: str = "点击下载更新版本！"
-    app_new_version_toast: str = "已找到新版本，版本号为 {VERSION}，请点击左下角按钮下载更新 …"
+    app_new_version_toast: str = "已找到新版本，请点击左下角按钮下载更新 …"
     app_new_version_update: str = "正在下载 {PERCENT} …"
     app_new_version_failure: str = "新版本下载失败 … "
     app_new_version_success: str = "新版本下载成功 … "
@@ -120,6 +114,7 @@ class LocalizerZH:
     app_translation_page: str = "翻译"
     app_analysis_page: str = "分析"
     app_proofreading_page: str = "校对"
+    app_export_preview_page: str = "导出预览"
     app_workbench_page: str = "工作台"
     app_expert_settings_page: str = "专家设置"
     app_glossary_page: str = "术语表"
@@ -141,22 +136,14 @@ class LocalizerZH:
     log_crash: str = "出现严重错误，应用即将退出，错误信息已保存至日志文件 …"
     log_proxy: str = "网络代理已启用 …"
     log_expert_mode: str = "专家模式已启用 …"
-    log_api_test_fail: str = (
-        "接口测试失败 …"
-        "\n"
-        "原因：{REASON}"
-    )
+    log_api_test_fail: str = "接口测试失败 …" "\n" "原因：{REASON}"
     log_read_file_fail: str = "文件读取失败 …"
     log_write_file_fail: str = "文件写入失败 …"
     log_unknown_reason: str = "未知原因"
     log_cli_verify_language: str = "参数发生错误：无效的语言 …"
     log_cli_target_language_all_unsupported: str = "译文语言不支持 ALL …"
     log_cli_quality_rule_file_not_found: str = (
-        "参数发生错误：规则文件不存在 …"
-        "\n"
-        "参数：{ARG}"
-        "\n"
-        "路径：{PATH}"
+        "参数发生错误：规则文件不存在 …" "\n" "参数：{ARG}" "\n" "路径：{PATH}"
     )
     log_cli_quality_rule_file_unsupported: str = (
         "参数发生错误：规则文件格式不受支持（仅支持 .json/.xlsx） …"
@@ -205,27 +192,43 @@ class LocalizerZH:
     engine_task_fail: str = "任务未能全部完成，仍有部分数据未处理，请检查处理结果 …"
     engine_task_stop: str = "任务已停止 …"
     engine_task_rule_filter: str = "规则过滤已完成，共过滤 {COUNT} 个无需翻译的条目 …"
-    engine_task_language_filter: str = "语言过滤已完成，共过滤 {COUNT} 个非目标原文语言条目 …"
-    engine_task_scheduler_stop_with_untranslated: str = "任务调度器停止，但仍有 {COUNT} 个未翻译条目（可能因异常丢失）"
-    engine_task_success: str = "任务耗时 {TIME} 秒，文本行数 {LINES} 行，输入消耗 {PT} Tokens，输出消耗 {CT} Tokens"
+    engine_task_language_filter: str = (
+        "语言过滤已完成，共过滤 {COUNT} 个非目标原文语言条目 …"
+    )
+    engine_task_scheduler_stop_with_untranslated: str = (
+        "任务调度器停止，但仍有 {COUNT} 个未翻译条目（可能因异常丢失）"
+    )
+    engine_task_success: str = (
+        "任务耗时 {TIME} 秒，文本行数 {LINES} 行，输入消耗 {PT} Tokens，输出消耗 {CT} Tokens"
+    )
     engine_task_simple_log_prefix: str = "简略日志"
     engine_task_response_think: str = "模型思考内容："
     engine_task_response_result: str = "模型回复内容："
-    translation_task_status_info: str = "拆分次数：{SPLIT} | 单条重试次数：{RETRY} | 任务长度阈值：{THRESHOLD}"
+    translation_task_status_info: str = (
+        "拆分次数：{SPLIT} | 单条重试次数：{RETRY} | 任务长度阈值：{THRESHOLD}"
+    )
     translation_task_force_accept_info: str = " | 已强制放行：{REASON}"
     engine_api_name: str = "接口名称"
     engine_api_model: str = "接口模型"
     api_test_key: str = "正在测试密钥："
     api_test_messages: str = "任务提示词："
     api_test_timeout: str = "请求超时（{SECONDS} 秒）"
-    api_test_result: str = "共测试 {COUNT} 个接口，成功 {SUCCESS} 个，失败 {FAILURE} 个 …"
+    api_test_result: str = (
+        "共测试 {COUNT} 个接口，成功 {SUCCESS} 个，失败 {FAILURE} 个 …"
+    )
     api_test_result_failure: str = "失败的密钥："
     api_test_token_info: str = "Token 使用：输入 {INPUT}，输出 {OUTPUT}，耗时 {TIME} 秒"
-    translation_mtool_optimizer_pre_log: str = "MToolOptimizer 预处理已完成，共过滤 {COUNT} 个包含重复子句的条目 …"
+    translation_mtool_optimizer_pre_log: str = (
+        "MToolOptimizer 预处理已完成，共过滤 {COUNT} 个包含重复子句的条目 …"
+    )
     translation_mtool_optimizer_post_log: str = "MToolOptimizer 后处理已完成 …"
     translation_response_check_fail: str = "返回数据错误，将自动重试，原因：{REASON}"
-    translation_response_check_fail_all: str = "全部译文质量校验失败，将自动切分重试，原因：{REASON}"
-    translation_response_check_fail_part: str = "部分译文质量校验失败，将自动切分重试，原因：{REASON}"
+    translation_response_check_fail_all: str = (
+        "全部译文质量校验失败，将自动切分重试，原因：{REASON}"
+    )
+    translation_response_check_fail_part: str = (
+        "部分译文质量校验失败，将自动切分重试，原因：{REASON}"
+    )
     translation_response_check_fail_force: str = "译文校验未通过"
     response_checker_fail_data: str = "数据结构错误"
     response_checker_fail_timeout: str = "网络请求超时"
@@ -241,12 +244,18 @@ class LocalizerZH:
 
     # 应用设置
     app_settings_page_expert_title: str = "专家模式"
-    app_settings_page_expert_content: str = "启用此功能后，将显示更多日志信息并提供更多高级设置选项（将在应用重启后生效）"
+    app_settings_page_expert_content: str = (
+        "启用此功能后，将显示更多日志信息并提供更多高级设置选项（将在应用重启后生效）"
+    )
     app_settings_page_scale_factor_title: str = "全局缩放比例"
-    app_settings_page_scale_factor_content: str = "启用此功能后，应用界面将按照所选比例进行缩放（将在应用重启后生效）"
+    app_settings_page_scale_factor_content: str = (
+        "启用此功能后，应用界面将按照所选比例进行缩放（将在应用重启后生效）"
+    )
     app_settings_page_proxy_url: str = "示例 - http://127.0.0.1:7890"
     app_settings_page_proxy_url_title: str = "网络代理"
-    app_settings_page_proxy_url_content: str = "启用此功能后，将使用设置的代理地址发送网络请求（将在应用重启后生效）"
+    app_settings_page_proxy_url_content: str = (
+        "启用此功能后，将使用设置的代理地址发送网络请求（将在应用重启后生效）"
+    )
     app_settings_page_close: str = "应用即将关闭，请确认 …"
 
     # 模型管理
@@ -264,18 +273,28 @@ class LocalizerZH:
     model_page_category_openai_title: str = "自定义 OpenAI 模型"
     model_page_category_openai_desc: str = "兼容 OpenAI API 格式的自定义模型"
     model_page_category_anthropic_title: str = "自定义 Anthropic 模型"
-    model_page_category_anthropic_desc: str = "兼容 Anthropic Claude API 格式的自定义模型"
-    model_page_migrated_toast: str = "检测到 {COUNT} 个预设模型已失效，已自动迁移至自定义模型分类 …"
+    model_page_category_anthropic_desc: str = (
+        "兼容 Anthropic Claude API 格式的自定义模型"
+    )
+    model_page_migrated_toast: str = (
+        "检测到 {COUNT} 个预设模型已失效，已自动迁移至自定义模型分类 …"
+    )
     model_page_delete_last_one_toast: str = "每个分类至少需要保留一个模型，无法删除 …"
     model_page_reset_success_toast: str = "模型已重置 …"
     model_basic_setting_page_name: str = "请输入模型名称 …"
     model_basic_setting_page_name_title: str = "模型名称"
-    model_basic_setting_page_name_content: str = "请输入模型名称，仅用于应用内显示，无实际作用"
+    model_basic_setting_page_name_content: str = (
+        "请输入模型名称，仅用于应用内显示，无实际作用"
+    )
     model_basic_setting_page_api_url: str = "请输入接口地址 …"
-    model_basic_setting_page_api_url_content: str = "请输入接口地址，请注意辨别结尾是否需要添加 /v1"
+    model_basic_setting_page_api_url_content: str = (
+        "请输入接口地址，请注意辨别结尾是否需要添加 /v1"
+    )
     model_basic_setting_page_api_key: str = "请输入接口密钥 …"
     model_basic_setting_page_api_key_title: str = "接口密钥"
-    model_basic_setting_page_api_key_content: str = "请输入接口密钥，例如 sk-d0daba12345678fd8eb7b8d31c123456，填入多个密钥可以轮询使用，每行一个"
+    model_basic_setting_page_api_key_content: str = (
+        "请输入接口密钥，例如 sk-d0daba12345678fd8eb7b8d31c123456，填入多个密钥可以轮询使用，每行一个"
+    )
     model_basic_setting_page_model_id: str = "请输入模型标识 …"
     model_basic_setting_page_model_id_title: str = "模型标识"
     model_basic_setting_page_model_id_content: str = "当前使用的模型标识为 {MODEL}"
@@ -285,15 +304,21 @@ class LocalizerZH:
     model_basic_setting_page_model_id_fetch: str = "获取"
     model_basic_setting_page_model_id_test: str = "测试"
     model_basic_setting_page_thinking_title: str = "思考等级"
-    model_basic_setting_page_thinking_content: str = "设置模型的思考行为，会影响思考的时间和消耗，点击问号图标查看支持的模型列表"
+    model_basic_setting_page_thinking_content: str = (
+        "设置模型的思考行为，会影响思考的时间和消耗，点击问号图标查看支持的模型列表"
+    )
     model_basic_setting_page_thinking_off: str = "无"
     model_basic_setting_page_thinking_low: str = "低"
     model_basic_setting_page_thinking_medium: str = "中"
     model_basic_setting_page_thinking_high: str = "高"
     model_basic_setting_page_input_token_title: str = "输入 Token 限制"
-    model_basic_setting_page_input_token_content: str = "每个任务输入文本的最大 Token 数量"
+    model_basic_setting_page_input_token_content: str = (
+        "每个任务输入文本的最大 Token 数量"
+    )
     model_basic_setting_page_output_token_title: str = "输出 Token 限制"
-    model_basic_setting_page_output_token_content: str = "每个任务输出文本的最大 Token 数量，0 = 自动"
+    model_basic_setting_page_output_token_content: str = (
+        "每个任务输出文本的最大 Token 数量，0 = 自动"
+    )
 
     model_basic_setting_page_rpm_title: str = "每分钟请求数限制 (RPM)"
     model_basic_setting_page_rpm_content: str = (
@@ -312,17 +337,27 @@ class LocalizerZH:
         ""
     )
     model_advanced_setting_page_headers_title: str = "自定义请求头"
-    model_advanced_setting_page_headers_content: str = "自定义请求头参数，请谨慎设置，错误的值可能导致结果异常或者请求报错"
-    model_advanced_setting_page_headers_placeholder: str = '例如：{"Authorization": "Bearer xxx"}'
+    model_advanced_setting_page_headers_content: str = (
+        "自定义请求头参数，请谨慎设置，错误的值可能导致结果异常或者请求报错"
+    )
+    model_advanced_setting_page_headers_placeholder: str = (
+        '例如：{"Authorization": "Bearer xxx"}'
+    )
     model_advanced_setting_page_body_title: str = "自定义请求体"
-    model_advanced_setting_page_body_content: str = "自定义请求体参数，请谨慎设置，错误的值可能导致结果异常或者请求报错"
+    model_advanced_setting_page_body_content: str = (
+        "自定义请求体参数，请谨慎设置，错误的值可能导致结果异常或者请求报错"
+    )
     model_advanced_setting_page_body_placeholder: str = '例如：{"seed": 42}'
-    model_advanced_setting_page_param_caution: str = "请谨慎设置，错误的值可能导致结果异常或者请求报错"
+    model_advanced_setting_page_param_caution: str = (
+        "请谨慎设置，错误的值可能导致结果异常或者请求报错"
+    )
     model_advanced_setting_page_top_p_title: str = "top_p"
     model_advanced_setting_page_temperature_title: str = "temperature"
     model_advanced_setting_page_presence_penalty_title: str = "presence_penalty"
     model_advanced_setting_page_frequency_penalty_title: str = "frequency_penalty"
-    model_advanced_setting_page_json_format_error: str = "JSON 格式错误，请输入有效的 JSON 对象"
+    model_advanced_setting_page_json_format_error: str = (
+        "JSON 格式错误，请输入有效的 JSON 对象"
+    )
     model_selector_page_title: str = "可用的模型列表"
     model_selector_page_content: str = "点击选择要使用的模型"
     model_selector_page_fail: str = "获取模型列表失败，请检查接口配置 …"
@@ -330,10 +365,14 @@ class LocalizerZH:
 
     # 工程页
     project_new_project_title: str = "新建工程"
-    project_new_project_subtitle: str = "选择源文件创建 .lg 工程文件，创建完成后即不再需要源文件。"
+    project_new_project_subtitle: str = (
+        "选择源文件创建 .lg 工程文件，创建完成后即不再需要源文件。"
+    )
     project_new_project_btn: str = "创建工程"
     project_open_project_title: str = "打开工程"
-    project_open_project_subtitle: str = "加载现有的 .lg 工程文件以继承翻译进度、翻译规则继续工作。"
+    project_open_project_subtitle: str = (
+        "加载现有的 .lg 工程文件以继承翻译进度、翻译规则继续工作。"
+    )
     project_recent_projects_title: str = "最近打开"
     project_drop_zone_source_title: str = "点击或拖拽源文件"
     project_drop_zone_lg_title: str = "点击或拖拽 .lg 文件"
@@ -356,12 +395,7 @@ class LocalizerZH:
     project_toast_drop_multi_not_supported: str = "一次只能拖拽一个文件或文件夹"
     project_msg_file_not_found_title: str = "文件不存在"
     project_msg_file_not_found_content: str = (
-        "工程文件已被移动或删除："
-        "\n"
-        "{PATH}"
-        "\n"
-        "\n"
-        "是否从最近打开列表中移除 …?"
+        "工程文件已被移动或删除：" "\n" "{PATH}" "\n" "\n" "是否从最近打开列表中移除 …?"
     )
     project_msg_close_confirm: str = "确定要关闭当前工程吗 …?"
     project_progress_creating: str = "正在创建工程 …"
@@ -399,12 +433,18 @@ class LocalizerZH:
     translation_page_card_line_error: str = "翻译失败"
     translation_page_card_line_error_tooltip: str = "一般是网络故障或者接口问题导致"
     translation_page_card_task: str = "实时任务数"
-    translation_page_alert_pause: str = "停止的任务可以随时继续执行，是否确定停止任务 …?"
+    translation_page_alert_pause: str = (
+        "停止的任务可以随时继续执行，是否确定停止任务 …?"
+    )
     translation_page_continue: str = "继续"
     translation_page_reset_failed: str = "重置失败条目"
     translation_page_reset_all: str = "重置所有条目"
-    translation_page_alert_reset_failed: str = "确定要重置失败条目吗，重置后可以继续翻译 …?"
-    translation_page_alert_reset_all: str = "确定要重置所有条目吗，重置后可以继续翻译 …?"
+    translation_page_alert_reset_failed: str = (
+        "确定要重置失败条目吗，重置后可以继续翻译 …?"
+    )
+    translation_page_alert_reset_all: str = (
+        "确定要重置所有条目吗，重置后可以继续翻译 …?"
+    )
     translation_page_reset_tooltip: str = "点击可选择重置失败条目或全部条目"
     translation_page_timer: str = "请设置延迟启动前要等待的时间"
 
@@ -425,14 +465,20 @@ class LocalizerZH:
     analysis_page_card_token_output: str = "输出令牌"
     analysis_page_card_token_tooltip: str = "点击切换 输入/输出"
     analysis_page_card_task: str = "实时任务数"
-    analysis_page_alert_pause: str = "停止的分析任务可以随时继续执行，是否确定停止任务 …?"
+    analysis_page_alert_pause: str = (
+        "停止的分析任务可以随时继续执行，是否确定停止任务 …?"
+    )
     analysis_page_continue: str = "继续"
     analysis_page_reset_failed: str = "重置失败条目"
     analysis_page_reset_all: str = "重置全部进度"
     analysis_page_action_import: str = "导入到术语表"
     analysis_page_import_success: str = "导入成功，新增 {COUNT} 条 …"
-    analysis_page_alert_reset_failed: str = "确定要重置失败条目吗，重置后可以继续分析 …?"
-    analysis_page_alert_reset_all: str = "确定要重置全部分析进度吗，重置后将重新分析全部文本 …?"
+    analysis_page_alert_reset_failed: str = (
+        "确定要重置失败条目吗，重置后可以继续分析 …?"
+    )
+    analysis_page_alert_reset_all: str = (
+        "确定要重置全部分析进度吗，重置后将重新分析全部文本 …?"
+    )
     analysis_page_reset_tooltip: str = "点击可选择重置失败条目或全部分析进度"
     analysis_task_source_texts: str = "分析输入："
     analysis_task_extracted_terms: str = "提取术语："
@@ -459,7 +505,9 @@ class LocalizerZH:
     proofreading_page_status_error: str = "翻译失败"
     proofreading_page_status_processed_in_past: str = "历史完成"
     proofreading_page_status_excluded: str = "已排除"
-    proofreading_page_filter_excluded_risk_confirm: str = "此类型的数据绝大部分情况下都不应被翻译，修改前请认真甄别"
+    proofreading_page_filter_excluded_risk_confirm: str = (
+        "此类型的数据绝大部分情况下都不应被翻译，修改前请认真甄别"
+    )
     proofreading_page_status_non_target_source_language: str = "非目标原文语言"
     proofreading_page_warning_text_preserve: str = "文本保护失效"
     proofreading_page_warning_similarity: str = "相似度过高"
@@ -478,7 +526,9 @@ class LocalizerZH:
     proofreading_page_filter_search_file: str = "按路径搜索文件 …"
     proofreading_page_filter_glossary_detail: str = "未生效术语明细"
     proofreading_page_filter_export_btn: str = "导出报告"
-    proofreading_page_filter_export_tooltip: str = "导出当前筛选范围内所有包含结果检查警告的条目"
+    proofreading_page_filter_export_tooltip: str = (
+        "导出当前筛选范围内所有包含结果检查警告的条目"
+    )
     proofreading_page_filter_report_title: str = "结果检查报告"
     proofreading_page_filter_report_project: str = "工程"
     proofreading_page_filter_report_time: str = "时间"
@@ -490,7 +540,9 @@ class LocalizerZH:
     proofreading_page_indeterminate_saving: str = "保存数据中 …"
     proofreading_page_retranslate: str = "重新翻译"
     proofreading_page_retranslate_confirm: str = "确定重新翻译此条目？"
-    proofreading_page_batch_retranslate_confirm: str = "确定重新翻译全部 {COUNT} 个条目？"
+    proofreading_page_batch_retranslate_confirm: str = (
+        "确定重新翻译全部 {COUNT} 个条目？"
+    )
     proofreading_page_reset_translation: str = "重置翻译状态"
     proofreading_page_reset_translation_confirm: str = "确定重置此条目的翻译？"
     proofreading_page_batch_reset_translation_confirm: str = (
@@ -534,11 +586,46 @@ class LocalizerZH:
     workbench_progress_resetting_file: str = "正在重置文件 …"
     workbench_progress_deleting_file: str = "正在删除文件 …"
     workbench_msg_file_not_found: str = "文件不存在 …"
+    export_preview_prompt_content: str = "导出完成，是否立即预览翻译结果？"
+    export_preview_status_project: str = "工程"
+    export_preview_status_format: str = "格式"
+    export_preview_status_time: str = "导出时间"
+    export_preview_status_mode: str = "阅读模式"
+    export_preview_status_chapters: str = "章节数"
+    export_preview_status_state: str = "状态"
+    export_preview_state_source_only: str = "仅原文"
+    export_preview_state_translated_ready: str = "可预览译文"
+    export_preview_col_chapter: str = "章节"
+    export_preview_mode_source: str = "原文"
+    export_preview_mode_translated: str = "译文"
+    export_preview_mode_bilingual: str = "双语对照"
+    export_preview_action_refresh: str = "刷新导出结果"
+    export_preview_action_reader_settings: str = "阅读设置"
+    export_preview_action_open_output: str = "打开导出目录"
+    export_preview_action_previous: str = "上一章"
+    export_preview_action_next: str = "下一章"
+    export_preview_reader_empty_source: str = "当前章节暂无原文内容"
+    export_preview_reader_empty_translated: str = "当前章节暂无译文内容"
+    export_preview_reader_setting_font_size_title: str = "字体大小"
+    export_preview_reader_setting_font_size_content: str = "调整导出预览正文的字体大小"
+    export_preview_reader_setting_line_spacing_title: str = "行间距"
+    export_preview_reader_setting_line_spacing_content: str = "调整章节正文的阅读行距"
+    export_preview_reader_setting_background_title: str = "背景色"
+    export_preview_reader_setting_background_content: str = (
+        "切换当前工程的导出预览阅读背景"
+    )
+    export_preview_reader_background_auto: str = "默认"
+    export_preview_reader_background_paper: str = "米白"
+    export_preview_reader_background_mist: str = "灰蓝"
 
     # 基础设置
     basic_settings_page_project_save_mode_title: str = "工程文件保存位置"
-    basic_settings_page_project_save_mode_content: str = "设置新建工程时，工程文件的保存位置"
-    basic_settings_page_project_save_mode_content_fixed: str = "设置新建工程时，工程文件的保存位置，当前为 {PATH}"
+    basic_settings_page_project_save_mode_content: str = (
+        "设置新建工程时，工程文件的保存位置"
+    )
+    basic_settings_page_project_save_mode_content_fixed: str = (
+        "设置新建工程时，工程文件的保存位置，当前为 {PATH}"
+    )
     basic_settings_page_project_save_mode_manual: str = "手动保存"
     basic_settings_page_project_save_mode_fixed: str = "固定路径"
     basic_settings_page_project_save_mode_source: str = "源文件路径"
@@ -547,8 +634,12 @@ class LocalizerZH:
     basic_settings_page_source_language_all: str = "全部"
     basic_settings_page_target_language_title: str = "译文语言"
     basic_settings_page_target_language_content: str = "设置当前项目中输出文本的语言"
-    basic_settings_page_output_folder_open_on_finish_title: str = "任务完成时打开输出文件夹"
-    basic_settings_page_output_folder_open_on_finish_content: str = "启用此功能后，将在任务完成时自动打开输出文件夹"
+    basic_settings_page_output_folder_open_on_finish_title: str = (
+        "任务完成时打开输出文件夹"
+    )
+    basic_settings_page_output_folder_open_on_finish_content: str = (
+        "启用此功能后，将在任务完成时自动打开输出文件夹"
+    )
     basic_settings_page_request_timeout_title: str = "超时时间阈值"
     basic_settings_page_request_timeout_content: str = (
         "发起请求时等待模型回复的最长时间（秒），超时仍未收到回复，则会判断为任务失败"
@@ -558,9 +649,13 @@ class LocalizerZH:
 
     # 专家设置
     expert_settings_page_preceding_lines_threshold: str = "参考上文行数阈值"
-    expert_settings_page_preceding_lines_threshold_desc: str = "每个翻译任务最多可携带的参考上文的行数，默认禁用"
+    expert_settings_page_preceding_lines_threshold_desc: str = (
+        "每个翻译任务最多可携带的参考上文的行数，默认禁用"
+    )
     expert_settings_page_response_check_settings: str = "结果检查规则"
-    expert_settings_page_response_check_settings_desc: str = "翻译任务中会根据启用规则检查结果的合法性，默认全部启用"
+    expert_settings_page_response_check_settings_desc: str = (
+        "翻译任务中会根据启用规则检查结果的合法性，默认全部启用"
+    )
     expert_settings_page_response_check_settings_button: str = "规则设置"
     expert_settings_page_response_check_kana_residue: str = "假名残留检查"
     expert_settings_page_response_check_hangeul_residue: str = "谚文残留检查"
@@ -580,10 +675,18 @@ class LocalizerZH:
         ""
     )
     expert_settings_page_deduplication_in_trans: str = "T++ 项目文件中对重复文本去重"
-    expert_settings_page_deduplication_in_trans_desc: str = "在T++ 项目文件（即 <font color='darkgoldenrod'><b>.trans</b></font> 文件）中，如有重复文本是否去重，默认启用"
-    expert_settings_page_deduplication_in_bilingual: str = "双语输出文件中原文与译文一致的文本只输出一次"
-    expert_settings_page_deduplication_in_bilingual_desc: str = "在字幕与电子书中，如目标文本的原文与译文一致是否只输出一次，默认启用"
-    expert_settings_page_write_translated_name_fields_to_file: str = "将姓名字段译文写入输出文件"
+    expert_settings_page_deduplication_in_trans_desc: str = (
+        "在T++ 项目文件（即 <font color='darkgoldenrod'><b>.trans</b></font> 文件）中，如有重复文本是否去重，默认启用"
+    )
+    expert_settings_page_deduplication_in_bilingual: str = (
+        "双语输出文件中原文与译文一致的文本只输出一次"
+    )
+    expert_settings_page_deduplication_in_bilingual_desc: str = (
+        "在字幕与电子书中，如目标文本的原文与译文一致是否只输出一次，默认启用"
+    )
+    expert_settings_page_write_translated_name_fields_to_file: str = (
+        "将姓名字段译文写入输出文件"
+    )
     expert_settings_page_write_translated_name_fields_to_file_desc: str = (
         "部分 <font color='darkgoldenrod'><b>GalGame</b></font> 中，姓名字段数据与立绘、配音等资源文件绑定，翻译后会报错，此时可以关闭该功能，默认启用"
         "<br>"
@@ -595,7 +698,9 @@ class LocalizerZH:
         ""
         ""
     )
-    expert_settings_page_auto_process_prefix_suffix_preserved_text: str = "自动处理前后缀的保护文本段"
+    expert_settings_page_auto_process_prefix_suffix_preserved_text: str = (
+        "自动处理前后缀的保护文本段"
+    )
     expert_settings_page_auto_process_prefix_suffix_preserved_text_desc: str = (
         "是否自动处理每个文本条目头尾命中保护规则的文本段，默认启用"
         "<br>"
@@ -639,7 +744,9 @@ class LocalizerZH:
     rule_case_sensitive: str = "大小写敏感"
 
     # 术语表
-    glossary_page_head_content: str = "通过在提示词中构建术语表来引导模型翻译，可实现统一翻译、矫正人称属性等功能"
+    glossary_page_head_content: str = (
+        "通过在提示词中构建术语表来引导模型翻译，可实现统一翻译、矫正人称属性等功能"
+    )
     glossary_page_table_row_04: str = "描述"
 
     # 文本保护
@@ -659,11 +766,15 @@ class LocalizerZH:
 
     # 译前替换
     pre_translation_replacement_page_head_title: str = "译前替换"
-    pre_translation_replacement_page_head_content: str = "在翻译开始前，将原文中匹配的部分替换为指定的文本，执行的顺序为从上到下依次替换"
+    pre_translation_replacement_page_head_content: str = (
+        "在翻译开始前，将原文中匹配的部分替换为指定的文本，执行的顺序为从上到下依次替换"
+    )
 
     # 译后替换
     post_translation_replacement_page_head_title: str = "译后替换"
-    post_translation_replacement_page_head_content: str = "在翻译完成后，将译文中匹配的部分替换为指定的文本，执行的顺序为从上到下依次替换"
+    post_translation_replacement_page_head_content: str = (
+        "在翻译完成后，将译文中匹配的部分替换为指定的文本，执行的顺序为从上到下依次替换"
+    )
 
     # 自定义提示词 - 翻译
     translation_prompt_page_head: str = "自定义翻译提示词（不支持 SakuraLLM 模型）"
@@ -718,7 +829,9 @@ class LocalizerZH:
         "自动生成对应的术语表数据，方便后续进行翻译"
     )
     tool_box_page_ts_conversion: str = "繁简转换"
-    tool_box_page_ts_conversion_desc: str = "对当前项目的译文或角色名称进行批量繁简转换，支持文本保护"
+    tool_box_page_ts_conversion_desc: str = (
+        "对当前项目的译文或角色名称进行批量繁简转换，支持文本保护"
+    )
 
     # 百宝箱 - 姓名字段提取
     name_field_extraction_page: str = "姓名字段提取"
@@ -743,7 +856,9 @@ class LocalizerZH:
     ts_conversion_page: str = "繁简转换"
     ts_conversion_page_desc: str = "将项目中的译文在简体中文和繁体中文之间转换"
     ts_conversion_direction: str = "转换模式"
-    ts_conversion_direction_desc: str = "简繁转换功能由 OpenCC 实现，简体到繁体使用 S2TW 规则，繁体到简体使用 T2S 规则"
+    ts_conversion_direction_desc: str = (
+        "简繁转换功能由 OpenCC 实现，简体到繁体使用 S2TW 规则，繁体到简体使用 T2S 规则"
+    )
     ts_conversion_to_traditional: str = "简体到繁体"
     ts_conversion_to_simplified: str = "繁体到简体"
     ts_conversion_target_name: str = "转换姓名字段译文"
@@ -753,8 +868,12 @@ class LocalizerZH:
         ""
     )
     ts_conversion_preserve_text: str = "遵循文本保护规则"
-    ts_conversion_preserve_text_desc: str = "遵循文本保护规则，避免翻译过程中破坏游戏文本中的代码段"
+    ts_conversion_preserve_text_desc: str = (
+        "遵循文本保护规则，避免翻译过程中破坏游戏文本中的代码段"
+    )
     ts_conversion_action_start: str = "开始转换"
     ts_conversion_action_confirm: str = "是否开始执行简繁转换 …?"
-    ts_conversion_action_progress: str = "正在执行简繁转换，第 {CURRENT} 项，共 {TOTAL} 项 …"
+    ts_conversion_action_progress: str = (
+        "正在执行简繁转换，第 {CURRENT} 项，共 {TOTAL} 项 …"
+    )
     ts_conversion_action_preparing: str = "正在准备简繁转换数据 …"

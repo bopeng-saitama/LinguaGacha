@@ -12,6 +12,7 @@ from base.Base import Base
 from base.LogManager import LogManager
 from model.Item import Item
 from module.Config import Config
+from module.Data.Core.DataTypes import ExportPreviewState
 from module.Data.DataManager import DataManager
 from module.QualityRule.QualityRuleSnapshot import QualityRuleSnapshot
 from module.Engine.Engine import Engine
@@ -230,8 +231,14 @@ class Translation(Base):
                 items = dm.get_items_for_translation(
                     self.config, Base.TranslationMode.RESET
                 )
+                reader_settings = dm.get_export_preview_reader_settings()
                 dm.replace_all_items(items)
-                dm.set_translation_extras({})
+                dm.set_translation_extras(
+                    dm.export_preview_service.set_reader_settings(
+                        {},
+                        reader_settings,
+                    )
+                )
                 dm.set_project_status(Base.ProjectStatus.NONE)
                 self.extras = dm.get_translation_extras()
                 dm.run_project_prefilter(self.config, reason="translation_reset")
@@ -259,6 +266,43 @@ class Translation(Base):
     def should_emit_export_result_toast(self, source: ExportSource) -> bool:
         """根据导出来源决定是否展示导出结果提示。"""
         return source == self.ExportSource.MANUAL
+
+    def should_emit_export_preview_prompt(self, source: ExportSource) -> bool:
+        """导出成功后统一给预览入口。
+
+        无论是手动导出还是任务收尾自动导出，用户都应该能立刻进入预览页。
+        """
+
+        del source
+        return True
+
+    def persist_export_preview_state(self, translated_path: str) -> None:
+        """记录最近一次成功导出的预览入口。
+
+        导出预览页只认最近一次成功导出，因此这里统一在导出成功后刷新状态。
+        """
+
+        dm = DataManager.get()
+        if not dm.is_loaded():
+            return
+        if not translated_path:
+            return
+
+        lg_path = dm.get_lg_path()
+        bilingual_path = ""
+        if isinstance(lg_path, str) and lg_path:
+            bilingual_path = dm.export_preview_service.build_actual_bilingual_path(
+                lg_path=lg_path,
+                translated_path=translated_path,
+            )
+
+        dm.set_export_preview_state(
+            ExportPreviewState(
+                latest_export_path=translated_path,
+                latest_bilingual_path=bilingual_path,
+                latest_export_time=time.strftime("%Y-%m-%d %H:%M:%S"),
+            )
+        )
 
     def resolve_export_items(self) -> list[Item]:
         """统一导出数据来源，确保手动/自动导出读取口径一致。"""
@@ -299,7 +343,8 @@ class Translation(Base):
             # 自动导出在翻译收尾阶段已对 items_cache 执行过后处理，此处避免重复追加拆分行。
             if apply_mtool_postprocess:
                 self.mtool_optimizer_postprocess(items)
-            self.check_and_wirte_result(items)
+            output_path = self.check_and_wirte_result(items)
+            self.persist_export_preview_state(output_path)
 
             if emit_result_toast:
                 self.emit(
@@ -313,6 +358,11 @@ class Translation(Base):
                         "type": Base.ToastType.SUCCESS,
                         "message": Localizer.get().export_translation_success,
                     },
+                )
+            if self.should_emit_export_preview_prompt(source):
+                self.emit(
+                    Base.Event.EXPORT_PREVIEW_PROMPT,
+                    {"source": source.value},
                 )
         except Exception as e:
             LogManager.get().error(Localizer.get().export_translation_failed, e)
@@ -692,7 +742,7 @@ class Translation(Base):
         LogManager.get().info(Localizer.get().translation_mtool_optimizer_post_log)
 
     # 检查结果并写入文件
-    def check_and_wirte_result(self, items: list[Item]) -> None:
+    def check_and_wirte_result(self, items: list[Item]) -> str:
         # 写入文件并获取实际输出路径（带时间戳）
         output_path = FileManager(self.config).write_to_path(items)
         LogManager.get().print("")
@@ -705,3 +755,5 @@ class Translation(Base):
         # 打开输出文件夹
         if self.config.output_folder_open_on_finish:
             webbrowser.open(os.path.abspath(output_path))
+
+        return output_path
