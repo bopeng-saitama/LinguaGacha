@@ -21,9 +21,9 @@ from module.Localizer.Localizer import Localizer
 
 
 class VersionManager(Base):
-    RELEASE_URL: str = "https://github.com/bopeng-saitama/LinguaGacha/releases/latest"
+    RELEASE_URL: str = "https://github.com/ver033/LinguaGacha/releases/latest"
     RELEASE_API_URL: str = (
-        "https://api.github.com/repos/bopeng-saitama/LinguaGacha/releases/latest"
+        "https://api.github.com/repos/ver033/LinguaGacha/releases/latest"
     )
 
     class Status(StrEnum):
